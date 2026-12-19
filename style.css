@@ -1,0 +1,66 @@
+:root {
+      --bg-deep: #050814;
+      --card-bg: rgba(15, 23, 42, 0.65);
+      --border-glass: rgba(148, 163, 184, 0.16);
+    }
+    body {
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+    }
+    .glass-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-hover:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 14px 40px -12px rgba(14, 165, 233, 0.22);
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+    .tilt-inner {
+      transform: translateZ(18px);
+    }
+    .mesh-bg {
+      background-image:
+        radial-gradient(at 12% 18%, rgba(14, 165, 233, 0.16) 0px, transparent 50%),
+        radial-gradient(at 88% 14%, rgba(139, 92, 246, 0.16) 0px, transparent 48%),
+        radial-gradient(at 52% 88%, rgba(16, 185, 129, 0.10) 0px, transparent 50%);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    @keyframes pulseNode {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+    }
+    .node-active {
+      animation: pulseNode 1.2s ease-in-out infinite;
+      border-color: #38bdf8 !important;
+      background: rgba(14, 165, 233, 0.18) !important;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070b19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }

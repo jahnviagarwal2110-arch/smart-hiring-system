@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Hiring System — Intelligent Recruitment Platform | GEN ERA</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            accent: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="mesh-bg min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-violet-600 p-[1px] shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+            <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">SmartHire<span class="text-sky-400">.AI</span></span>
+          <span class="text-[10px] uppercase tracking-widest text-slate-400 font-medium hidden sm:block">GEN ERA • Intelligent Recruitment</span>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-slate-800/80" aria-label="Primary Navigation">
+        <button data-tab="overview" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/30">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> 3D Hub
+        </button>
+        <button data-tab="dashboard" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Recruiter
+        </button>
+        <button data-tab="matcher" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5">
+          <i data-lucide="git-compare" class="w-4 h-4"></i> Smart Matcher
+        </button>
+        <button data-tab="jobs" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5">
+          <i data-lucide="briefcase" class="w-4 h-4"></i> Jobs
+        </button>
+        <button data-tab="candidates" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i> Candidates
+        </button>
+        <button data-tab="project" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-4 h-4"></i> Project &amp; Team
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <div id="roleBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/70 text-xs text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="roleBadgeText">Recruiter Mode</span><span id="backendBadge" class="ml-1.5 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px]">API</span>
+        </div>
+        <button id="authOpenBtn" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-1.5">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          <span id="authBtnLabel">Sign In</span>
+        </button>
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-800/80 bg-slate-950/95 px-4 py-3 space-y-1">
+      <button data-tab="overview" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-sky-300 bg-sky-500/15 flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4"></i> 3D Hub &amp; Architecture
+      </button>
+      <button data-tab="dashboard" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 flex items-center gap-2">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Recruiter Dashboard
+      </button>
+      <button data-tab="matcher" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 flex items-center gap-2">
+        <i data-lucide="git-compare" class="w-4 h-4"></i> Smart Matcher &amp; Tools
+      </button>
+      <button data-tab="jobs" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 flex items-center gap-2">
+        <i data-lucide="briefcase" class="w-4 h-4"></i> Job Postings &amp; Search
+      </button>
+      <button data-tab="candidates" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 flex items-center gap-2">
+        <i data-lucide="users" class="w-4 h-4"></i> Candidate Profiles
+      </button>
+      <button data-tab="project" class="mobile-nav-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800/70 flex items-center gap-2">
+        <i data-lucide="layers" class="w-4 h-4"></i> Project &amp; Team (GEN ERA)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: 3D OVERVIEW HUB ==================== -->
+    <section id="view-overview" class="view-section view-enter space-y-8">
+      <!-- Hero with Interactive 3D Three.js Canvas -->
+      <div class="relative rounded-3xl overflow-hidden glass-panel border border-slate-800/90 min-h-[430px] sm:min-h-[480px] flex items-center">
+        <canvas id="hero3dCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-transparent pointer-events-none"></div>
+
+        <div class="relative z-10 p-6 sm:p-10 lg:p-12 max-w-2xl space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+            Graphic Era Hill University • Team GEN ERA
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight tracking-tight">
+            Smart Hiring System
+            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400">
+              Intelligent Recruitment
+            </span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Centralize job requirements and candidate profiles, compute real-time skill-to-role compatibility scores, and streamline hiring decisions across a 3-tier web architecture.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button data-jump="matcher" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/25 transition-all flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i> Launch Smart Matcher
+            </button>
+            <button data-jump="dashboard" class="px-5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 text-sm font-semibold transition-all flex items-center gap-2">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Recruiter Dashboard
+            </button>
+            <button id="toggle3dModeBtn" class="px-4 py-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-sky-300 border border-sky-500/30 text-xs sm:text-sm font-medium transition-all flex items-center gap-2">
+              <i data-lucide="box" class="w-4 h-4"></i> <span id="mode3dLabel">3D Constellation: Orbit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating 3D HUD Telemetry Card (Desktop) -->
+        <div class="hidden xl:block absolute right-8 bottom-8 z-10 w-72 glass-panel rounded-2xl p-4 border border-sky-500/25 animate-float">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-sky-300 uppercase tracking-wider">Live Matching Engine</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Active</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+              <div id="hudJobsCount" class="font-display text-xl font-bold text-white">0</div>
+              <div class="text-[11px] text-slate-400">Open Roles</div>
+            </div>
+            <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+              <div id="hudCandidatesCount" class="font-display text-xl font-bold text-sky-400">0</div>
+              <div class="text-[11px] text-slate-400">Candidates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Tilt KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-5">
+          <div class="tilt-inner flex items-start justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Total Candidates</p>
+              <h3 id="kpiCandidates" class="font-display text-3xl font-bold text-white mt-1">0</h3>
+              <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Centralized profiles</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-5">
+          <div class="tilt-inner flex items-start justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Active Job Postings</p>
+              <h3 id="kpiJobs" class="font-display text-3xl font-bold text-white mt-1">0</h3>
+              <p class="text-xs text-sky-400 mt-1 flex items-center gap-1"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Multi-skill requirements</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <i data-lucide="briefcase" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-5">
+          <div class="tilt-inner flex items-start justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Shortlisted Talent</p>
+              <h3 id="kpiShortlisted" class="font-display text-3xl font-bold text-white mt-1">0</h3>
+              <p class="text-xs text-violet-400 mt-1 flex items-center gap-1"><i data-lucide="award" class="w-3.5 h-3.5"></i> High-fit matches</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-5">
+          <div class="tilt-inner flex items-start justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Avg Match Score</p>
+              <h3 id="kpiAvgMatch" class="font-display text-3xl font-bold text-white mt-1">0%</h3>
+              <p class="text-xs text-amber-400 mt-1 flex items-center gap-1"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Real-time computation</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <i data-lucide="gauge" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Layer System Architecture Simulator -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800/90 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-sky-400 font-semibold">Interactive System Architecture</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">3-Layer HTTP Request Flow Simulator</h2>
+            <p class="text-sm text-slate-400 mt-1">Click a request action to trace live data flow: <code class="text-sky-300">Recruiter → Frontend → Backend → Database → Backend → Frontend</code></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-sim="match" class="sim-btn px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> GET /api/match-candidates
+            </button>
+            <button data-sim="postJob" class="sim-btn px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> POST /api/jobs
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-stretch">
+          <div id="archNode0" class="arch-node rounded-2xl p-4 bg-slate-900/70 border border-slate-800 transition-all">
+            <div class="flex items-center gap-2 text-sky-400 font-semibold text-sm mb-1"><i data-lucide="user-cog" class="w-4 h-4"></i> 1. Recruiter / Candidate</div>
+            <p class="text-xs text-slate-400">Triggers job requirement or profile query via interactive UI.</p>
+          </div>
+          <div id="archNode1" class="arch-node rounded-2xl p-4 bg-slate-900/70 border border-slate-800 transition-all">
+            <div class="flex items-center gap-2 text-indigo-400 font-semibold text-sm mb-1"><i data-lucide="monitor" class="w-4 h-4"></i> 2. Frontend Layer</div>
+            <p class="text-xs text-slate-400">HTML, Tailwind CSS, JS &amp; 3D Canvas dispatches HTTP request.</p>
+          </div>
+          <div id="archNode2" class="arch-node rounded-2xl p-4 bg-slate-900/70 border border-slate-800 transition-all">
+            <div class="flex items-center gap-2 text-violet-400 font-semibold text-sm mb-1"><i data-lucide="server" class="w-4 h-4"></i> 3. Backend Logic</div>
+            <p class="text-xs text-slate-400">Processes candidate-job matching, validation &amp; scoring.</p>
+          </div>
+          <div id="archNode3" class="arch-node rounded-2xl p-4 bg-slate-900/70 border border-slate-800 transition-all">
+            <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm mb-1"><i data-lucide="database" class="w-4 h-4"></i> 4. Database Layer</div>
+            <p class="text-xs text-slate-400">Stores structured skills, qualifications, experience &amp; jobs.</p>
+          </div>
+        </div>
+
+        <div id="simConsole" class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 font-mono text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span id="simStatusText">Ready — Click an endpoint above to trace the round-trip HTTP lifecycle.</span>
+          <span id="simLatencyBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 self-start sm:self-auto">Idle</span>
+        </div>
+      </div>
+
+      <!-- Live Relational Database & SQL Query Inspector -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800/90 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Live Database Layer Inspector</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Interactive SQL Query Console</h2>
+            <p class="text-sm text-slate-400 mt-1">Run live queries against the in-memory normalized <code class="text-emerald-300">candidates</code> &amp; <code class="text-sky-300">jobs</code> tables.</p>
+          </div>
+          <span id="sqlRowBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono self-start">0 rows</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-sql="all_cand" class="sql-preset px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-200 text-xs font-mono hover:bg-sky-500/30 transition-all">SELECT * FROM candidates ORDER BY exp DESC;</button>
+          <button data-sql="shortlisted" class="sql-preset px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono hover:text-white transition-all">WHERE stage = 'Shortlisted';</button>
+          <button data-sql="jobs" class="sql-preset px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono hover:text-white transition-all">SELECT * FROM jobs;</button>
+          <button data-sql="join_match" class="sql-preset px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono hover:text-white transition-all">JOIN candidate_job_matches;</button>
+        </div>
+        <div id="sqlTableWrap" class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RECRUITER DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Recruiter Command Dashboard</h2>
+          <p class="text-sm text-slate-400">Monitor hiring pipeline stages, analytics, and take instant candidate actions.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="dashNewJobBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Post Job
+          </button>
+          <button id="dashNewCandBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Add Candidate
+          </button>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-white text-sm sm:text-base">Pipeline Stage Distribution</h3>
+            <span class="text-xs text-slate-400">Live counts</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="pipelineChart"></canvas>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl p-5 border border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-white text-sm sm:text-base">Top In-Demand Skills vs. Supply</h3>
+            <span class="text-xs text-slate-400">Candidates vs. Jobs</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="skillsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Pipeline Board -->
+      <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-semibold text-white text-base">Interactive Hiring Pipeline</h3>
+          <div class="flex flex-wrap gap-1.5" id="stageFilterBar">
+            <button data-stage="All" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/30">All</button>
+            <button data-stage="Applied" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Applied</button>
+            <button data-stage="Screening" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Screening</button>
+            <button data-stage="Shortlisted" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Shortlisted</button>
+            <button data-stage="Interview" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Interview</button>
+            <button data-stage="Hired" class="stage-filter px-3 py-1 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-white">Hired</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <th class="py-3 px-3">Candidate</th>
+                <th class="py-3 px-3">Target Role</th>
+                <th class="py-3 px-3">Experience</th>
+                <th class="py-3 px-3">Best Job Fit</th>
+                <th class="py-3 px-3">Stage</th>
+                <th class="py-3 px-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pipelineTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SMART MATCHER & CUSTOM TOOLS ==================== -->
+    <section id="view-matcher" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Smart Candidate-Job Matcher &amp; Custom Tools</h2>
+          <p class="text-sm text-slate-400">Adjust scoring weights in real time, compare candidates side-by-side, or test raw resume text with our Skill Extractor.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button id="blindModeBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+            <i data-lucide="eye-off" class="w-4 h-4 text-emerald-400"></i> <span id="blindModeLabel">Blind Screening: OFF</span>
+          </button>
+          <button id="compareBtn" class="px-4 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+            <i data-lucide="columns" class="w-4 h-4"></i> Compare Selected (<span id="compareCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Controls: Job Selector & Custom Weight Sliders -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-4">
+            <h3 class="font-semibold text-white text-base flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-sky-400"></i> Matching Parameters
+            </h3>
+            <div>
+              <label for="matcherJobSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Select Job Requirement</label>
+              <select id="matcherJobSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2.5 focus:outline-none focus:border-sky-500"></select>
+            </div>
+            <div id="selectedJobSummary" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-2"></div>
+
+            <!-- Custom Weight Sliders -->
+            <div class="space-y-3 pt-2 border-t border-slate-800">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300 font-medium">Skill Overlap Weight</span>
+                <span id="wSkillVal" class="text-sky-400 font-semibold">60%</span>
+              </div>
+              <input id="wSkillSlider" type="range" min="10" max="80" value="60" class="w-full accent-sky-400 cursor-pointer" />
+
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300 font-medium">Experience Fit Weight</span>
+                <span id="wExpVal" class="text-indigo-400 font-semibold">25%</span>
+              </div>
+              <input id="wExpSlider" type="range" min="5" max="60" value="25" class="w-full accent-indigo-400 cursor-pointer" />
+
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300 font-medium">Qualification Weight</span>
+                <span id="wQualVal" class="text-violet-400 font-semibold">15%</span>
+              </div>
+              <input id="wQualSlider" type="range" min="5" max="50" value="15" class="w-full accent-violet-400 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Custom Tool: Live Skill & Resume Analyzer -->
+          <div class="glass-panel rounded-2xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-semibold text-white text-base flex items-center gap-2">
+              <i data-lucide="scan-search" class="w-4 h-4 text-emerald-400"></i> Custom Tool: Resume Skill Analyzer
+            </h3>
+            <p class="text-xs text-slate-400">Paste any candidate summary or resume snippet to extract matching skills and estimate compatibility for the selected role.</p>
+            <textarea id="resumeAnalyzerInput" rows="4" class="w-full rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs p-3 focus:outline-none focus:border-emerald-500" placeholder="e.g. B.Tech CS graduate with 2 years experience in Python, JavaScript, SQL, React, and REST APIs..."></textarea>
+            <div class="flex gap-2">
+              <button id="analyzeResumeBtn" class="flex-1 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-all">
+                Analyze &amp; Score
+              </button>
+              <button id="sampleResumeBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-all">
+                Sample
+              </button>
+            </div>
+            <div id="resumeAnalyzerResult" class="hidden rounded-xl bg-slate-950/80 border border-slate-800 p-3 text-xs space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Right: 3D Match Orbit + Ranked Candidate Match Cards -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="glass-panel rounded-2xl p-4 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                <h3 class="font-semibold text-white text-sm">3D Candidate-Job Match Orbit</h3>
+              </div>
+              <span class="text-[11px] text-slate-400">Closer to center = Higher compatibility</span>
+            </div>
+            <div class="relative h-56 rounded-xl overflow-hidden bg-slate-950/80 border border-slate-800/80">
+              <canvas id="match3dCanvas" class="w-full h-full block"></canvas>
+              <div id="match3dLegend" class="absolute bottom-2 left-3 right-3 flex flex-wrap gap-2 text-[11px] pointer-events-none"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-white text-base">Ranked Candidate Matches</h3>
+            <span id="matcherResultMeta" class="text-xs text-slate-400">Sorted by weighted fit score</span>
+          </div>
+          <div id="matcherResultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: JOB POSTINGS & SEARCH ==================== -->
+    <section id="view-jobs" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Job Postings &amp; Search</h2>
+          <p class="text-sm text-slate-400">Create, search, and filter open job requirements.</p>
+        </div>
+        <button id="openJobModalBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2 self-start sm:self-auto">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Create Job Posting
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass-panel rounded-2xl p-4 border border-slate-800 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="jobSearchInput" type="text" placeholder="Search jobs by title, skill, or department..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-sky-500" />
+        </div>
+        <select id="jobDeptFilter" class="rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 px-3.5 py-2 focus:outline-none focus:border-sky-500">
+          <option value="All">All Departments</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Data &amp; AI">Data &amp; AI</option>
+          <option value="Design">Design</option>
+          <option value="Product">Product</option>
+        </select>
+      </div>
+
+      <div id="jobsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: CANDIDATE PROFILES ==================== -->
+    <section id="view-candidates" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Candidate Profiles</h2>
+          <p class="text-sm text-slate-400">Manage candidate skills, qualifications, experience, and application status.</p>
+        </div>
+        <button id="openCandModalBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2 self-start sm:self-auto">
+          <i data-lucide="user-plus" class="w-4 h-4"></i> Add Candidate
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 border border-slate-800 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="candSearchInput" type="text" placeholder="Search candidates by name, skill, or qualification..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-sky-500" />
+        </div>
+        <select id="candExpFilter" class="rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 px-3.5 py-2 focus:outline-none focus:border-sky-500">
+          <option value="0">Any Experience</option>
+          <option value="1">1+ Years</option>
+          <option value="2">2+ Years</option>
+          <option value="3">3+ Years</option>
+        </select>
+      </div>
+
+      <div id="candidatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: PROJECT & TEAM (GEN ERA) ==================== -->
+    <section id="view-project" class="view-section hidden space-y-6">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-sky-400 font-semibold">Graphic Era Hill University (Dehradun • Bhimtal • Haldwani)</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Smart Hiring System: An Intelligent Platform for Efficient Recruitment</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold self-start">Validation: PASS</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          The Smart Hiring System is a web-based recruitment platform designed to simplify and organize the hiring process. It allows recruiters to manage job requirements and candidate information such as skills, qualifications, and experience in one place, comparing candidate profiles with job requirements to support organized hiring decisions.
+        </p>
+      </div>
+
+      <!-- Team GEN ERA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-6 border border-slate-800">
+          <div class="tilt-inner space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white font-display font-bold text-lg">JA</div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Team Lead • GEN ERA</span>
+                <h3 class="font-display text-lg font-bold text-white">Jahnvi Agarwal</h3>
+                <p class="text-xs text-slate-400">ID: 251010550056 • jahnviagarwal2110@gmail.com</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 text-xs text-slate-300 space-y-1">
+              <p>• Project idea and problem identification</p>
+              <p>• Requirement analysis</p>
+              <p>• Backend requirements and system logic planning</p>
+              <p>• Database requirements and structure planning</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tilt-card glass-panel glass-hover rounded-2xl p-6 border border-slate-800">
+          <div class="tilt-inner space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-400 to-fuchsia-600 flex items-center justify-center text-white font-display font-bold text-lg">VM</div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-violet-400 font-semibold">Team Member 2 • GEN ERA</span>
+                <h3 class="font-display text-lg font-bold text-white">Vivek Singh Mehra</h3>
+                <p class="text-xs text-slate-400">ID: 25101550533 • vivekmehra46@gmail.com</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 text-xs text-slate-300 space-y-1">
+              <p>• Frontend requirements and interface planning</p>
+              <p>• UI/UX and basic screen design</p>
+              <p>• Frontend technology selection and workflow planning</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deliverables Checklist -->
+      <div class="glass-panel rounded-2xl p-6 border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg font-bold text-white">Project Deliverables &amp; Module Progress</h3>
+          <button id="resetDemoBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 transition-all">Reset Demo Data</button>
+        </div>
+        <div id="deliverablesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Auth Modal (Login / Registration for Recruiter & Candidate) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-slate-700/80 space-y-5 relative">
+      <button data-close-modal="authModal" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div>
+        <h3 class="font-display text-xl font-bold text-white">User Registration &amp; Login</h3>
+        <p class="text-xs text-slate-400 mt-1">Switch between Recruiter and Candidate roles to test the platform.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <button id="authTabLogin" class="py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300">Sign In</button>
+        <button id="authTabRegister" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Register</button>
+      </div>
+      <form id="authForm" class="space-y-3.5">
+        <div id="authNameWrap" class="hidden">
+          <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+          <input id="authName" type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" placeholder="e.g. Jahnvi Agarwal" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Email Address</label>
+          <input id="authEmail" type="email" required class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Role</label>
+          <select id="authRole" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500">
+            <option value="Recruiter">Recruiter</option>
+            <option value="Candidate">Candidate</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-semibold hover:from-sky-400 hover:to-indigo-500 transition-all">
+          Continue
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Job Modal -->
+  <div id="jobModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-slate-700/80 space-y-4 relative">
+      <button data-close-modal="jobModal" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 class="font-display text-xl font-bold text-white">Post New Job Requirement</h3>
+      <form id="jobForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Job Title</label>
+            <input id="jobTitleInput" required type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="e.g. Full Stack Developer" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Department</label>
+            <select id="jobDeptInput" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option>Engineering</option>
+              <option>Data &amp; AI</option>
+              <option>Design</option>
+              <option>Product</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Min Experience (Years)</label>
+            <input id="jobExpInput" required type="number" min="0" max="15" value="1" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Required Qualification</label>
+            <input id="jobQualInput" required type="text" value="B.Tech / B.Sc CS" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Required Skills (comma-separated)</label>
+          <input id="jobSkillsInput" required type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="JavaScript, React, Node.js, SQL" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Location / Type</label>
+          <input id="jobLocInput" required type="text" value="Haldwani / Hybrid" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-semibold">Publish Job Posting</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Candidate Modal -->
+  <div id="candModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-slate-700/80 space-y-4 relative">
+      <button data-close-modal="candModal" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 class="font-display text-xl font-bold text-white">Add Candidate Profile</h3>
+      <form id="candForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+            <input id="candNameInput" required type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="e.g. Aarav Joshi" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Target Role</label>
+            <input id="candRoleInput" required type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="e.g. Frontend Engineer" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Experience (Years)</label>
+            <input id="candExpInput" required type="number" min="0" max="20" value="2" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Qualification</label>
+            <input id="candQualInput" required type="text" value="B.Tech CSE" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Skills (comma-separated)</label>
+          <input id="candSkillsInput" required type="text" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="HTML, CSS, JavaScript, React, SQL" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Email</label>
+          <input id="candEmailInput" required type="email" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" placeholder="candidate@email.com" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-semibold">Save Candidate Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Compare Candidates Modal -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full p-6 border border-slate-700/80 space-y-4 relative max-h-[90vh] overflow-y-auto">
+      <button data-close-modal="compareModal" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <h3 class="font-display text-xl font-bold text-white">Side-by-Side Candidate Comparison</h3>
+      <div id="compareBody" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- AI Interview Question & Rubric Modal -->
+  <div id="interviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border border-slate-700/80 space-y-4 relative max-h-[90vh] overflow-y-auto">
+      <button data-close-modal="interviewModal" class="absolute right-4 top-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <div>
+        <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Custom Tool • AI Interview Assistant</span>
+        <h3 id="interviewModalTitle" class="font-display text-xl font-bold text-white mt-0.5">Tailored Interview &amp; Rubric</h3>
+        <p id="interviewModalSub" class="text-xs text-slate-400 mt-1"></p>
+      </div>
+      <div id="interviewQuestionsList" class="space-y-3"></div>
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-400">Computed Interview Readiness</div>
+          <div id="interviewScoreReadout" class="font-display text-2xl font-bold text-emerald-400">0%</div>
+        </div>
+        <button id="saveInterviewBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-white text-xs font-semibold hover:opacity-90 transition-all">
+          Approve &amp; Move to Interview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
